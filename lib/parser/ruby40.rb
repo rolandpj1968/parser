@@ -30,9 +30,9 @@ module Parser
     args.each do |arg|
       next unless arg.is_a?(Parser::AST::Node)
       if arg.type == :block_pass
-        diagnostic :error, :block_arg_given_in_index_assignment, nil, lbrack_t
+        diagnostic :error, :block_arg_in_idx_assign, nil, lbrack_t
       elsif arg.type == :hash
-        diagnostic :error, :keyword_arg_given_in_index_assignment, nil, lbrack_t
+        diagnostic :error, :kwarg_in_idx_assign, nil, lbrack_t
       end
     end
   end

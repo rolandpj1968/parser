@@ -1292,9 +1292,16 @@ module Parser
     # Logical operations: and, or
 
     def logical_op(type, lhs, op_t, rhs)
+      # Frozone fork: Ruby raises SyntaxError for void value in or/and LHS
+      # e.g. "break true or false" → (break true) is a void value expression
+      if lhs && VOID_VALUE_TYPES.include?(lhs.type)
+        diagnostic :error, :void_value_expression, nil, lhs.loc.expression
+      end
       n(type, [ lhs, rhs ],
         binary_op_map(lhs, op_t, rhs))
     end
+
+    VOID_VALUE_TYPES = %i[return break next redo retry raise].freeze
 
     # Conditionals
 
