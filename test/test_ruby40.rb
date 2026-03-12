@@ -98,6 +98,27 @@ class TestRuby40 < Minitest::Test
       ONLY_4_0)
   end
 
+  # return inside class << self in a method returns from the method (Ruby 4.0 fix)
+  def test_return_in_sclass_in_def
+    assert_parses(
+      s(:def, :foo,
+        s(:args),
+        s(:sclass,
+          s(:self),
+          s(:return, s(:sym, :inner)))),
+      %q{def foo; class << self; return :inner; end; end},
+      %q{},
+      ONLY_4_0)
+  end
+
+  # return at top level of sclass (outside method) is still an error on 3.4 and below
+  def test_return_in_sclass_outside_def_is_error
+    with_versions(%w(3.4)) do |_version, parser|
+      source_file = Parser::Source::Buffer.new('(test)', source: 'class << obj; return; end')
+      assert_raises(Parser::SyntaxError) { parser.parse(source_file) }
+    end
+  end
+
   # rescue modifier works
   def test_endless_setter_with_rescue_mod
     assert_parses(

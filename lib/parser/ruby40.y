@@ -1340,9 +1340,12 @@ rule
                     }
                 | k_class tLSHFT expr_value term
                     {
+                      # Frozone fork: allow return inside class << self when in a method.
+                      # In Ruby, return inside sclass-in-def returns from the method.
+                      _was_in_def = @context.in_def
                       @context.in_def = false
                       @context.in_class = false
-                      @context.cant_return = true
+                      @context.cant_return = !_was_in_def
                       local_push
                     }
                     bodystmt kEND
