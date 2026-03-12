@@ -6,9 +6,9 @@ require File.expand_path('../lib/parser/version', __FILE__)
 Gem::Specification.new do |spec|
   spec.name          = 'parser'
   spec.version       = Parser::VERSION
-  spec.authors       = ['whitequark']
+  spec.authors       = ['whitequark', 'Frozone']
   spec.email         = ['whitequark@whitequark.org']
-  spec.description   = 'A Ruby parser written in pure Ruby.'
+  spec.description   = 'A Ruby parser written in pure Ruby. Frozone fork with Ruby 4.0 grammar (Parser::Ruby40).'
   spec.summary       = spec.description
   spec.homepage      = 'https://github.com/whitequark/parser'
   spec.license       = 'MIT'
@@ -30,7 +30,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency             'racc'
 
   spec.add_development_dependency 'bundler',   '>= 1.15'
-  spec.add_development_dependency 'rake',      '~> 13.0.1'
+  spec.add_development_dependency 'rake',      '>= 13.0'
   spec.add_development_dependency 'cliver',    '~> 0.3.2'
 
   spec.add_development_dependency 'yard'
