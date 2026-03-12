@@ -34,6 +34,7 @@ class TestParser < Minitest::Test
   SINCE_3_2 = SINCE_3_1 - %w(3.1)
   SINCE_3_3 = SINCE_3_2 - %w(3.2)
   SINCE_3_4 = SINCE_3_3 - %w(3.3)
+  SINCE_4_0 = SINCE_3_4 - %w(3.4)
 
   # Guidelines for test naming:
   #  * Test structure follows structure of AST_FORMAT.md.
@@ -10706,29 +10707,30 @@ class TestParser < Minitest::Test
   end
 
   def test_endless_setter
+    # Upstream (3.0-3.4): endless setter is a syntax error
     assert_diagnoses(
       [:error, :endless_setter],
       %q{def foo=() = 42},
       %q{    ^^^^ location},
-      SINCE_3_0)
+      SINCE_3_0 - %w(4.0))
 
     assert_diagnoses(
       [:error, :endless_setter],
       %q{def obj.foo=() = 42},
       %q{        ^^^^ location},
-      SINCE_3_0)
+      SINCE_3_0 - %w(4.0))
 
     assert_diagnoses(
       [:error, :endless_setter],
       %q{def foo=() = 42 rescue nil},
       %q{    ^^^^ location},
-      SINCE_3_0)
+      SINCE_3_0 - %w(4.0))
 
     assert_diagnoses(
       [:error, :endless_setter],
       %q{def obj.foo=() = 42 rescue nil},
       %q{        ^^^^ location},
-      SINCE_3_0)
+      SINCE_3_0 - %w(4.0))
   end
 
   def test_endless_comparison_method

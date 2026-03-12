@@ -1,0 +1,114 @@
+# encoding: utf-8
+# frozen_string_literal: true
+
+require 'helper'
+require 'parse_helper'
+
+Parser::Builders::Default.modernize
+
+# Tests for Parser::Ruby40 — Frozone fork additions.
+#
+# Ruby 4.0 lifts the upstream restriction that banned endless-method
+# syntax for setter-named methods (def foo=(...) = expr and
+# def []=(k, v) = expr).  These tests verify:
+#
+#   1. Instance setter:  def foo=(v) = expr
+#   2. Singleton setter: def obj.foo=(v) = expr
+#   3. Index setter:     def []=(k, v) = expr
+#   4. Singleton index:  def obj.[]=(k, v) = expr
+#   5. rescue modifier works with setter endless defs
+#
+# Compliance: Parser::Ruby40 must produce the same s-expression as
+# Prism::Translation::Parser40 for all of the above.  The DualParser
+# harness in Frozone is the authoritative conformance suite.
+
+class TestRuby40 < Minitest::Test
+  include ParseHelper
+
+  ONLY_4_0 = %w(4.0)
+
+  def parser_for_ruby_version(version)
+    parser = super
+    parser.diagnostics.all_errors_are_fatal = true
+    %w(foo bar baz obj).each { |v| parser.static_env.declare(v) }
+    parser
+  end
+
+  # def foo=(v) = expr
+  def test_endless_instance_setter
+    assert_parses(
+      s(:def, :foo=,
+        s(:args, s(:arg, :v)),
+        s(:lvar, :v)),
+      %q{def foo=(v) = v},
+      %q{~~~ keyword
+        |    ~~~~ name
+        |            ^ assignment
+        |! end
+        |~~~~~~~~~~~~~~~ expression},
+      ONLY_4_0)
+  end
+
+  # def obj.foo=(v) = expr
+  def test_endless_singleton_setter
+    assert_parses(
+      s(:defs,
+        s(:lvar, :obj), :foo=,
+        s(:args, s(:arg, :v)),
+        s(:lvar, :v)),
+      %q{def obj.foo=(v) = v},
+      %q{~~~ keyword
+        |       ^ operator
+        |        ~~~~ name
+        |                ^ assignment
+        |! end
+        |~~~~~~~~~~~~~~~~~~~ expression},
+      ONLY_4_0)
+  end
+
+  # def []=(k, v) = expr
+  def test_endless_index_setter
+    assert_parses(
+      s(:def, :[]=,
+        s(:args, s(:arg, :k), s(:arg, :v)),
+        s(:lvar, :v)),
+      %q{def []=(k, v) = v},
+      %q{~~~ keyword
+        |    ~~~ name
+        |              ^ assignment
+        |! end
+        |~~~~~~~~~~~~~~~~~ expression},
+      ONLY_4_0)
+  end
+
+  # def obj.[]=(k, v) = expr
+  def test_endless_singleton_index_setter
+    assert_parses(
+      s(:defs,
+        s(:lvar, :obj), :[]=,
+        s(:args, s(:arg, :k), s(:arg, :v)),
+        s(:lvar, :v)),
+      %q{def obj.[]=(k, v) = v},
+      %q{~~~ keyword
+        |       ^ operator
+        |        ~~~ name
+        |                  ^ assignment
+        |! end
+        |~~~~~~~~~~~~~~~~~~~~~ expression},
+      ONLY_4_0)
+  end
+
+  # rescue modifier works
+  def test_endless_setter_with_rescue_mod
+    assert_parses(
+      s(:def, :foo=,
+        s(:args, s(:arg, :v)),
+        s(:rescue,
+          s(:lvar, :v),
+          s(:resbody, nil, nil, s(:nil)),
+          nil)),
+      %q{def foo=(v) = v rescue nil},
+      %q{},
+      ONLY_4_0)
+  end
+end
