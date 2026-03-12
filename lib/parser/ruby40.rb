@@ -7559,7 +7559,7 @@ racc_reduce_table = [
   4, 293, :_reduce_397,
   6, 293, :_reduce_398,
   4, 293, :_reduce_399,
-  2, 293, :_reduce_none,
+  2, 293, :_reduce_400,
   6, 293, :_reduce_401,
   2, 293, :_reduce_402,
   4, 293, :_reduce_403,
@@ -10693,7 +10693,13 @@ def _reduce_399(val, _values, result)
     result
 end
 
-# reduce 400 omitted
+def _reduce_400(val, _values, result)
+                      # Frozone fork: trailing comma |a, | signals implicit rest (auto-splat).
+                      # Emit an anonymous restarg so WqParser can detect auto-splat.
+                      result = val[0] + [ @builder.restarg(val[1]) ]
+
+    result
+end
 
 def _reduce_401(val, _values, result)
                       result = val[0].

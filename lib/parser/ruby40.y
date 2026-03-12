@@ -1617,6 +1617,11 @@ opt_block_args_tail:
                                   concat(val[3])
                     }
                 | f_arg excessed_comma
+                    {
+                      # Frozone fork: trailing comma |a, | signals implicit rest (auto-splat).
+                      # Emit an anonymous restarg so WqParser can detect auto-splat.
+                      result = val[0] + [ @builder.restarg(val[1]) ]
+                    }
                 | f_arg tCOMMA                       f_rest_arg tCOMMA f_arg opt_block_args_tail
                     {
                       result = val[0].

@@ -127,6 +127,34 @@ class TestRuby40 < Minitest::Test
     end
   end
 
+  # trailing comma |a, | in block params emits anonymous restarg to signal auto-splat
+  def test_block_trailing_comma_emits_implicit_rest
+    assert_parses(
+      s(:block,
+        s(:send, nil, :foo),
+        s(:args,
+          s(:arg, :a),
+          s(:restarg)),
+        nil),
+      %q{foo {|a, | }},
+      %q{},
+      ONLY_4_0)
+  end
+
+  # without trailing comma, single arg has no restarg
+  def test_block_single_arg_no_trailing_comma
+    assert_parses(
+      s(:block,
+        s(:send, nil, :foo),
+        s(:args,
+          s(:procarg0,
+            s(:arg, :a))),
+        nil),
+      %q{foo {|a| }},
+      %q{},
+      ONLY_4_0)
+  end
+
   # yield inside a regular class body is a SyntaxError
   def test_yield_in_class_body_is_error
     with_versions(ONLY_4_0) do |_version, parser|
