@@ -65,6 +65,7 @@ module Parser
     :block_given_to_yield          => 'block given to yield',
     :invalid_regexp                => '%{message}',
     :invalid_return                => 'Invalid return in class/module body',
+    :invalid_yield                 => 'Invalid yield',
     :csend_in_lhs_of_masgn         => '&. inside multiple assignment destination',
     :cant_assign_to_numparam       => 'cannot assign to numbered parameter %{name}',
     :reserved_for_numparam         => '%{name} is reserved for numbered parameter',

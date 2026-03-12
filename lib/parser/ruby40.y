@@ -272,6 +272,7 @@ rule
                       local_pop
                       @current_arg_stack.pop
                       @context.in_def = ctx.in_def
+                      @context.cant_yield = ctx.cant_yield
                     }
                 | defs_head f_opt_paren_args tEQL endless_command
                     {
@@ -284,6 +285,7 @@ rule
                       local_pop
                       @current_arg_stack.pop
                       @context.in_def = ctx.in_def
+                      @context.cant_yield = ctx.cant_yield
                     }
                 | backref tOP_ASGN command_rhs
                     {
@@ -367,6 +369,7 @@ rule
                       result = [ val[0], @context.dup ]
                       @context.in_def = true
                       @context.cant_return = false
+                      @context.cant_yield = false
                     }
 
        defn_head: k_def def_name
@@ -463,7 +466,7 @@ rule
                       result = @builder.keyword_cmd(:super, val[0],
                                   nil, val[1], nil)
                     }
-                | kYIELD command_args
+                | k_yield command_args
                     {
                       result = @builder.keyword_cmd(:yield, val[0],
                                   nil, val[1], nil)
@@ -913,6 +916,7 @@ rule
                       local_pop
                       @current_arg_stack.pop
                       @context.in_def = ctx.in_def
+                      @context.cant_yield = ctx.cant_yield
                     }
                 | defs_head f_opt_paren_args tEQL endless_arg
                     {
@@ -925,6 +929,7 @@ rule
                       local_pop
                       @current_arg_stack.pop
                       @context.in_def = ctx.in_def
+                      @context.cant_yield = ctx.cant_yield
                     }
                 | primary
 
@@ -1225,15 +1230,15 @@ rule
                     {
                       result = @builder.keyword_cmd(:return, val[0])
                     }
-                | kYIELD tLPAREN2 call_args rparen
+                | k_yield tLPAREN2 call_args rparen
                     {
                       result = @builder.keyword_cmd(:yield, val[0], val[1], val[2], val[3])
                     }
-                | kYIELD tLPAREN2 rparen
+                | k_yield tLPAREN2 rparen
                     {
                       result = @builder.keyword_cmd(:yield, val[0], val[1], [], val[2])
                     }
-                | kYIELD
+                | k_yield
                     {
                       result = @builder.keyword_cmd(:yield, val[0])
                     }
@@ -1321,6 +1326,7 @@ rule
                     {
                       @context.in_class = true
                       @context.cant_return = true
+                      @context.cant_yield = true
                       local_push
                     }
                     bodystmt kEND
@@ -1337,15 +1343,18 @@ rule
                       local_pop
                       @context.in_class = ctx.in_class
                       @context.cant_return = ctx.cant_return
+                      @context.cant_yield = ctx.cant_yield
                     }
                 | k_class tLSHFT expr_value term
                     {
                       # Frozone fork: allow return inside class << self when in a method.
                       # In Ruby, return inside sclass-in-def returns from the method.
+                      # yield is always invalid in sclass bodies regardless of context.
                       _was_in_def = @context.in_def
                       @context.in_def = false
                       @context.in_class = false
                       @context.cant_return = !_was_in_def
+                      @context.cant_yield = true
                       local_push
                     }
                     bodystmt kEND
@@ -1356,13 +1365,16 @@ rule
 
                       local_pop
                       @context.in_def = ctx.in_def
+                      @context.cant_yield = ctx.cant_yield
                       @context.in_class = ctx.in_class
                       @context.cant_return = ctx.cant_return
+                      @context.cant_yield = ctx.cant_yield
                     }
                 | k_module cpath
                     {
                       @context.in_class = true
                       @context.cant_return = true
+                      @context.cant_yield = true
                       local_push
                     }
                     bodystmt kEND
@@ -1377,6 +1389,7 @@ rule
                       local_pop
                       @context.in_class = ctx.in_class
                       @context.cant_return = ctx.cant_return
+                      @context.cant_yield = ctx.cant_yield
                     }
                 | defn_head f_arglist bodystmt kEND
                     {
@@ -1387,6 +1400,7 @@ rule
                       local_pop
                       @current_arg_stack.pop
                       @context.in_def = ctx.in_def
+                      @context.cant_yield = ctx.cant_yield
                     }
                 | defs_head f_arglist bodystmt kEND
                     {
@@ -1397,6 +1411,7 @@ rule
                       local_pop
                       @current_arg_stack.pop
                       @context.in_def = ctx.in_def
+                      @context.cant_yield = ctx.cant_yield
                     }
                 | kBREAK
                     {
@@ -1438,6 +1453,14 @@ rule
                       if @context.cant_return && !(context.in_block || context.in_lambda)
                         diagnostic :error, :invalid_return, nil, val[0]
                       end
+                    }
+
+         k_yield: kYIELD
+                    {
+                      if @context.cant_yield && !(context.in_block || context.in_lambda)
+                        diagnostic :error, :invalid_yield, nil, val[0]
+                      end
+                      result = val[0]
                     }
 
             then: term

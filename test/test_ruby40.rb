@@ -111,6 +111,41 @@ class TestRuby40 < Minitest::Test
       ONLY_4_0)
   end
 
+  # yield inside class << self is always a SyntaxError (no block access across class boundary)
+  def test_yield_in_sclass_is_error
+    with_versions(ONLY_4_0) do |_version, parser|
+      source_file = Parser::Source::Buffer.new('(test)', source: 'class << obj; yield; end')
+      assert_raises(Parser::SyntaxError) { parser.parse(source_file) }
+    end
+  end
+
+  # yield inside class << self even when in a method is a SyntaxError
+  def test_yield_in_sclass_in_def_is_error
+    with_versions(ONLY_4_0) do |_version, parser|
+      source_file = Parser::Source::Buffer.new('(test)', source: 'def foo; class << self; yield; end; end')
+      assert_raises(Parser::SyntaxError) { parser.parse(source_file) }
+    end
+  end
+
+  # yield inside a regular class body is a SyntaxError
+  def test_yield_in_class_body_is_error
+    with_versions(ONLY_4_0) do |_version, parser|
+      source_file = Parser::Source::Buffer.new('(test)', source: 'class Foo; yield; end')
+      assert_raises(Parser::SyntaxError) { parser.parse(source_file) }
+    end
+  end
+
+  # yield inside a method inside a class is fine
+  def test_yield_in_method_in_class_is_ok
+    assert_parses(
+      s(:class,
+        s(:const, nil, :Foo), nil,
+        s(:def, :bar, s(:args), s(:yield))),
+      %q{class Foo; def bar; yield; end; end},
+      %q{},
+      ONLY_4_0)
+  end
+
   # return at top level of sclass (outside method) is still an error on 3.4 and below
   def test_return_in_sclass_outside_def_is_error
     with_versions(%w(3.4)) do |_version, parser|

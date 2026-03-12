@@ -25,6 +25,7 @@ module Parser
       in_block
       in_lambda
       cant_return
+      cant_yield
     ]
 
     def initialize
@@ -40,6 +41,7 @@ module Parser
       @in_block = false
       @in_lambda = false
       @cant_return = false
+      @cant_yield = false
     end
 
     attr_accessor(*FLAGS)
