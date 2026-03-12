@@ -182,6 +182,38 @@ class TestRuby40 < Minitest::Test
     end
   end
 
+  # block arg in index assignment is SyntaxError (Ruby 3.4+)
+  def test_block_arg_in_index_assignment_is_error
+    with_versions(ONLY_4_0) do |_version, parser|
+      source_file = Parser::Source::Buffer.new('(test)', source: 'a[0, &block] = 1')
+      assert_raises(Parser::SyntaxError) { parser.parse(source_file) }
+    end
+  end
+
+  # keyword arg in index assignment is SyntaxError (Ruby 3.4+)
+  def test_keyword_arg_in_index_assignment_is_error
+    with_versions(ONLY_4_0) do |_version, parser|
+      source_file = Parser::Source::Buffer.new('(test)', source: 'a[1, b: 2] = 3')
+      assert_raises(Parser::SyntaxError) { parser.parse(source_file) }
+    end
+  end
+
+  # block arg in op-assignment index is SyntaxError (Ruby 3.4+)
+  def test_block_arg_in_index_op_assignment_is_error
+    with_versions(ONLY_4_0) do |_version, parser|
+      source_file = Parser::Source::Buffer.new('(test)', source: 'a[0, &block] += 1')
+      assert_raises(Parser::SyntaxError) { parser.parse(source_file) }
+    end
+  end
+
+  # keyword arg in op-assignment index is SyntaxError (Ruby 3.4+)
+  def test_keyword_arg_in_index_op_assignment_is_error
+    with_versions(ONLY_4_0) do |_version, parser|
+      source_file = Parser::Source::Buffer.new('(test)', source: 'a[1, b: 2] += 3')
+      assert_raises(Parser::SyntaxError) { parser.parse(source_file) }
+    end
+  end
+
   # rescue modifier works
   def test_endless_setter_with_rescue_mod
     assert_parses(

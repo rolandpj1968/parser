@@ -751,12 +751,19 @@ module Parser
 
         node
 
-      when :nil, :self, :true, :false,
-           :__FILE__, :__LINE__, :__ENCODING__
+      when :nil
+        diagnostic :error, :cant_assign_to_nil, nil, node.loc.expression
+      when :true
+        diagnostic :error, :cant_assign_to_true, nil, node.loc.expression
+      when :false
+        diagnostic :error, :cant_assign_to_false, nil, node.loc.expression
+      when :self
+        diagnostic :error, :cant_change_value_of_self, nil, node.loc.expression
+      when :__FILE__, :__LINE__, :__ENCODING__
         diagnostic :error, :invalid_assignment, nil, node.loc.expression
 
       when :back_ref, :nth_ref
-        diagnostic :error, :backref_assignment, nil, node.loc.expression
+        diagnostic :error, :backref_assignment, { name: node.loc.expression.source }, node.loc.expression
       end
     end
 
@@ -793,7 +800,7 @@ module Parser
         end
 
       when :back_ref, :nth_ref
-        diagnostic :error, :backref_assignment, nil, lhs.loc.expression
+        diagnostic :error, :backref_assignment, { name: lhs.loc.expression.source }, lhs.loc.expression
       end
     end
 

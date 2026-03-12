@@ -25,6 +25,18 @@ module Parser
     # Frozone fork: allow setter-named endless methods (def foo=(v) = expr, def []=(k,v) = expr)
   end
 
+  # Frozone fork: Ruby 3.4+ bans block args and keyword args in index assignment.
+  def check_index_assignment_args(args, lbrack_t)
+    args.each do |arg|
+      next unless arg.is_a?(Parser::AST::Node)
+      if arg.type == :block_pass
+        diagnostic :error, :block_arg_given_in_index_assignment, nil, lbrack_t
+      elsif arg.type == :hash
+        diagnostic :error, :keyword_arg_given_in_index_assignment, nil, lbrack_t
+      end
+    end
+  end
+
   def local_push
     @static_env.extend_static
     @lexer.cmdarg.push(false)
@@ -8721,6 +8733,7 @@ def _reduce_38(val, _values, result)
 end
 
 def _reduce_39(val, _values, result)
+                      check_index_assignment_args(val[2], val[1])
                       result = @builder.op_assign(
                                   @builder.index(
                                     val[0], val[1], val[2], val[3]),
@@ -9186,6 +9199,7 @@ def _reduce_108(val, _values, result)
 end
 
 def _reduce_109(val, _values, result)
+                      check_index_assignment_args(val[2], val[1])
                       result = @builder.index_asgn(val[0], val[1], val[2], val[3])
 
     result
@@ -9250,6 +9264,7 @@ def _reduce_117(val, _values, result)
 end
 
 def _reduce_118(val, _values, result)
+                      check_index_assignment_args(val[2], val[1])
                       result = @builder.index_asgn(val[0], val[1], val[2], val[3])
 
     result
@@ -9510,6 +9525,7 @@ def _reduce_212(val, _values, result)
 end
 
 def _reduce_213(val, _values, result)
+                      check_index_assignment_args(val[2], val[1])
                       result = @builder.op_assign(
                                   @builder.index(
                                     val[0], val[1], val[2], val[3]),

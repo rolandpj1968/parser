@@ -229,6 +229,7 @@ rule
                     }
                 | primary_value tLBRACK2 opt_call_args rbracket tOP_ASGN command_rhs
                     {
+                      check_index_assignment_args(val[2], val[1])
                       result = @builder.op_assign(
                                   @builder.index(
                                     val[0], val[1], val[2], val[3]),
@@ -586,6 +587,7 @@ rule
                     }
                 | primary_value tLBRACK2 opt_call_args rbracket
                     {
+                      check_index_assignment_args(val[2], val[1])
                       result = @builder.index_asgn(val[0], val[1], val[2], val[3])
                     }
                 | primary_value call_op tIDENTIFIER
@@ -633,6 +635,7 @@ rule
                     }
                 | primary_value tLBRACK2 opt_call_args rbracket
                     {
+                      check_index_assignment_args(val[2], val[1])
                       result = @builder.index_asgn(val[0], val[1], val[2], val[3])
                     }
                 | primary_value call_op tIDENTIFIER
@@ -730,6 +733,7 @@ rule
                     }
                 | primary_value tLBRACK2 opt_call_args rbracket tOP_ASGN arg_rhs
                     {
+                      check_index_assignment_args(val[2], val[1])
                       result = @builder.op_assign(
                                   @builder.index(
                                     val[0], val[1], val[2], val[3]),
@@ -3164,6 +3168,18 @@ require_relative '../parser'
 
   def endless_method_name(name_t)
     # Frozone fork: allow setter-named endless methods (def foo=(v) = expr, def []=(k,v) = expr)
+  end
+
+  # Frozone fork: Ruby 3.4+ bans block args and keyword args in index assignment.
+  def check_index_assignment_args(args, lbrack_t)
+    args.each do |arg|
+      next unless arg.is_a?(Parser::AST::Node)
+      if arg.type == :block_pass
+        diagnostic :error, :block_arg_given_in_index_assignment, nil, lbrack_t
+      elsif arg.type == :hash
+        diagnostic :error, :keyword_arg_given_in_index_assignment, nil, lbrack_t
+      end
+    end
   end
 
   def local_push
