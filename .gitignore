@@ -18,24 +18,10 @@ tmp
 *.output
 .ruby-version
 .ruby-gemset
-lib/parser/lexer-F0.rb
-lib/parser/lexer-F1.rb
-lib/parser/lexer-strings.rb
-lib/parser/ruby18.rb
-lib/parser/ruby19.rb
-lib/parser/ruby20.rb
-lib/parser/ruby21.rb
-lib/parser/ruby22.rb
-lib/parser/ruby23.rb
-lib/parser/ruby24.rb
-lib/parser/ruby25.rb
-lib/parser/ruby26.rb
-lib/parser/ruby27.rb
-lib/parser/ruby28.rb
-lib/parser/ruby30.rb
-lib/parser/ruby31.rb
-lib/parser/ruby32.rb
-lib/parser/ruby33.rb
-lib/parser/macruby.rb
-lib/parser/rubymotion.rb
-lib/parser/ruby34.rb
+# Generated files are committed in this fork so cloners don't need Ragel/Racc installed.
+# lib/parser/lexer-F0.rb
+# lib/parser/lexer-F1.rb
+# lib/parser/lexer-strings.rb
+# lib/parser/ruby*.rb
+# lib/parser/macruby.rb
+# lib/parser/rubymotion.rb
