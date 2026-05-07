@@ -781,8 +781,6 @@ module Parser
     def op_assign(lhs, op_t, rhs)
       case lhs.type
       when :gvasgn, :ivasgn, :lvasgn, :cvasgn, :casgn, :send, :csend, :index
-        # TEMP DEBUG: trace what op_t looks like in box-first vs MRI
-        puts "[op_assign] lhs.type=#{lhs.type} op_t=#{op_t.inspect} value(op_t)=#{value(op_t).inspect} value(op_t).class=#{value(op_t).class}"
         operator   = value(op_t)[0..-1].to_sym
         source_map = lhs.loc.
                         with_operator(loc(op_t)).
